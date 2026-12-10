@@ -1,0 +1,166 @@
+# English labels for PM.DT0's picture atlases (tools/gfx/labels.py). block/x/y/w/h: the cell in the original file.
+# en: | breaks a line; scale 2 doubles the letters; ink: palette index (default: the cell's second most common).
+block	x	y	w	h	new	en	scale	ink	fit	outline	art	style
+A8010	0	0	56	32		Farm		D	48	3		narrow
+A8010	56	0	56	32		Market		D	48	3		narrow
+A8010	112	0	56	32		Maid		D	48	3		narrow
+A8010	168	0	56	32		Mine		D	48	3		narrow
+A8010	0	32	56	32		Carpenter		D	48	3		narrow
+A8010	56	32	56	32		Tutor		D	48	3		narrow
+A8010	112	32	56	32		Babysitter		D	48	3		narrow
+A8010	168	32	56	32		Palace		D	48	3		narrow
+A8010	0	64	56	32		Bodyguard		D	48	3		narrow
+A8010	56	64	56	32		Housework		D	48	3		narrow
+A8010	112	64	56	32		Tavern		D	48	3		narrow
+A8010	168	64	56	32		Hostess		D	48	3		narrow
+A8010	0	96	56	32		Studies		D	48	3		narrow
+A8010	56	96	56	32		Martial|Arts		D	48	3		narrow
+A8010	112	96	56	32		Dance		D	48	3		narrow
+A8010	168	96	56	32		Free|Time		D	48	3		narrow
+A8010	0	128	56	32		Cooking		D	48	3		narrow
+A8010	56	128	56	32		Music		D	48	3		narrow
+A8010	112	128	56	32		Painting		D	48	3		narrow
+A8010	168	128	56	32		Rest		D	48	3		narrow
+A8010	0	160	56	32		Etiquette		D	48	3		narrow
+A8010	56	160	56	32		Church		D	48	3		narrow
+A8010	112	160	56	32		Fasting		D	48	3		narrow
+A8010	168	160	56	32		Hospital		D	48	3		narrow
+A8010	112	192	56	32		Cat|Nursing		D	48	3		narrow
+A8010	168	192	56	32		Vacation		D	48	3		narrow
+60000	0	4	56	32		Aries						narrow
+60000	56	4	56	32		Taurus						narrow
+60000	112	4	56	32		Gemini						narrow
+60000	168	4	56	32		A	2					bold
+60000	0	44	56	32		Cancer						narrow
+60000	56	44	56	32		Leo						narrow
+60000	112	44	56	32		Virgo						narrow
+60000	168	44	56	32		B	2					bold
+60000	0	84	56	32		Libra						narrow
+60000	56	84	56	32		Scorpio						narrow
+60000	112	84	56	32		Sagittarius						narrow
+60000	168	84	56	32		O	2					bold
+60000	0	124	56	32		Capricorn						narrow
+60000	56	124	56	32		Aquarius						narrow
+60000	112	124	56	32		Pisces						narrow
+60000	168	124	56	32		AB	2					bold
+60000	0	158	56	42		Merchant						narrow
+60000	56	158	56	42		Performer						narrow
+60000	112	158	56	42		Knight						narrow
+60000	168	158	56	42		Free|Spirit						narrow
+60000	0	200	56	40		Priest						narrow
+60000	56	200	56	40		Fallen|Noble						narrow
+140000	8	52	52	22		Height						bold
+140000	8	76	52	22		Weight						bold
+140000	8	100	52	22		Bust						bold
+140000	8	124	52	22		Waist						bold
+140000	8	148	52	22		Hips						bold
+140000	144	100	108	24		Father's Job						bold
+24010	88	160	16	8		Day		3			day	narrow
+24010	96	152	16	8		Ph.		3			phase	narrow
+14603C	8	52	80	22		Stamina						bold
+14603C	8	76	80	22		Intellect						bold
+14603C	8	100	80	22		Willpower						bold
+14603C	8	124	80	22		Pride						bold
+14603C	8	148	80	22		Morality						bold
+14603C	136	4	80	22		Grace						bold
+14603C	136	27	80	22		Temperance						bold
+14603C	136	52	80	22		Taste						bold
+14603C	136	76	80	22		Charm						bold
+14603C	136	100	80	22		Stress						bold
+14603C	136	124	80	22		Valor						bold
+14603C	136	148	80	22		Trust						bold
+14C078	0	51	136	23		Top job						bold
+14C078	0	84	136	22		Top lesson						bold
+14C078	0	115	136	22		Kitten's name						bold
+14C078	0	147	136	22		Gold						bold
+14C078	248	63	8	9		x						bold
+14C078	248	95	8	9		x						bold
+47E1C	0	0	56	32		Teddy|bear						narrow
+47E1C	56	0	56	32		Poem						narrow
+47E1C	112	0	56	32		Bouquet						narrow
+47E1C	168	0	56	32		Feast						narrow
+47E1C	0	32	56	32		Sportswear						narrow
+47E1C	56	32	56	32		Fancy|dress						narrow
+47E1C	112	32	56	32		Chic|outfit						narrow
+47E1C	168	32	56	32		Smile						narrow
+47E1C	0	64	56	32		Dark|Suit						narrow
+47E1C	56	64	56	32		Tropical|dress						narrow
+47E1C	112	64	56	32		Bunny|suit						narrow
+47E1C	168	64	56	32		Faery|Nectar						narrow
+47E1C	0	96	56	32		Fruit of|Wisdom						narrow
+47E1C	56	96	56	32		Fruit of|Glory						narrow
+47E1C	112	96	56	32		Seed of|Order						narrow
+47E1C	168	96	56	32		Noble|Water						narrow
+4BE58	0	0	56	32		Teacup						narrow
+4BE58	56	0	56	32		New|shoes						narrow
+4BE58	112	0	56	32		Socks						narrow
+4BE58	168	0	56	32		Handker-|chief						narrow
+4BE58	0	32	56	32		Abacus						narrow
+4BE58	56	32	56	32		Notebook						narrow
+4BE58	112	32	56	32		Fountain|pen						narrow
+4BE58	168	32	56	32		Harmonica						narrow
+4BE58	0	64	56	32		Felt hat						narrow
+4BE58	56	64	56	32		Flute						narrow
+4BE58	112	64	56	32		Alms bag						narrow
+4BE58	168	64	56	32		Prayer|beads						narrow
+4BE58	0	96	56	32		Robe						narrow
+4BE58	56	96	56	32		Cape						narrow
+4BE58	112	96	56	32		Crested|tablecloth						narrow
+4BE58	168	96	56	32		Feather|plume						narrow
+4BE58	0	128	56	32		Dagger						narrow
+4BE58	56	128	56	32		Hilt|ornament						narrow
+4BE58	112	128	56	32		Shield						narrow
+4BE58	168	128	56	32		White|guitar						narrow
+4BE58	0	160	56	32		Leather|jacket						narrow
+4BE58	56	160	56	32		Red neck-|erchief						narrow
+4BE58	112	160	56	32		Comb of|Kindness						narrow
+4BE58	168	160	56	32		Syrup of|Art						narrow
+4BE58	0	192	56	32		Perfume of|Allure						narrow
+4BE58	56	192	56	32		War God's|Sword						narrow
+4BE58	112	192	56	32		Everyday|clothes						narrow
+4BE58	168	192	56	32		Summer|clothes						narrow
+4BE58	0	224	56	32		Winter|clothes						narrow
+4BE58	56	224	56	32		Catsuit						narrow
+4BE58	112	224	56	32		Punk|outfit						narrow
+167E1C	0	4	56	32		Fried egg						narrow
+167E1C	56	4	56	32		Rice ball						narrow
+167E1C	112	4	56	32		Boiled egg						narrow
+167E1C	168	4	56	32		Ham salad						narrow
+167E1C	0	38	56	44		Spaghetti						narrow
+167E1C	56	38	56	44		Curry rice						narrow
+167E1C	112	38	56	44		Hamburg|steak						narrow
+167E1C	168	38	56	44		Noodle|soup						narrow
+167E1C	0	84	56	34		Pork|cutlet						narrow
+167E1C	56	84	56	34		Salmon|meuniere						narrow
+167E1C	112	84	56	34		Duck|pot-au-feu						narrow
+167E1C	168	84	56	34		Filet|mignon						narrow
+167E1C	0	120	56	40		Veal a|l'orange						narrow
+167E1C	56	120	56	40		Prawn|saute						narrow
+167E1C	112	120	56	40		Sea bass|piccata						narrow
+167E1C	168	120	56	40		Sole in|pastry						narrow
+167E1C	0	160	56	42		Duck in|white wine						narrow
+167E1C	56	160	56	42		Anglerfish|sashimi						narrow
+167E1C	112	160	56	42		Flowers						narrow
+167E1C	168	160	56	42		Vase of|flowers						narrow
+167E1C	0	204	56	34		New Year|sunrise						narrow
+167E1C	56	204	56	34		Mountain|view						narrow
+167E1C	112	204	56	34		Running|horse						narrow
+167E1C	168	204	56	34		Faery and|flowers						narrow
+16FE58	0	0	56	32		Gold	2					narrow
+20000	88	208	16	16		Yr						regular
+20000	48	208	16	16		yr						regular
+20000	64	208	24	16		mo						regular
+24010	0	216	16	12	-	Jan						narrow
+24010	16	216	16	12	-	Feb						narrow
+24010	32	216	16	12	-	Mar						narrow
+24010	48	216	16	12	-	Apr						narrow
+24010	64	216	16	12	-	May						narrow
+24010	80	216	16	12	-	Jun						narrow
+24010	96	216	16	12	-	Jul						narrow
+24010	112	216	16	12	-	Aug						narrow
+24010	0	228	16	12	-	Sep						narrow
+24010	16	228	16	12	-	Oct						narrow
+24010	32	228	16	12	-	Nov						narrow
+24010	48	228	16	12	-	Dec						narrow
+24010	64	228	32	12	-	early						narrow
+24010	96	228	32	12	-	late						narrow
