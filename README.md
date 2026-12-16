@@ -3,6 +3,23 @@
 An English translation of *Princess Maker: Yumemiru Yousei* (*Faery Tales Come True*), the 1997 PlayStation
 game in the Princess Maker series.
 
+This repository holds the translation's source: the patch code, the English script, the English font and the tools that
+build an English disc from **your own copy** of the game. It does not contain the game, and no patch file is released.
+
+The script is localized rather than translated word for word, in the same house style as my
+[*Legend of Another World* patch](https://github.com/moonanon/princess-maker-another-world-en): natural dialogue, each
+character's own voice, warm and full sentences rather than clipped ones, and short menu words, while keeping the
+meaning, the jokes and the tone of the Japanese. The relevant parts (the Faery Queen, the endings) keep a storybook
+diction; Torayan the imp speaks in a slangy drawl for his Kansai dialect; your daughter calls you Father. The text is
+drawn in a new variable-width font, and the lesson and job cards, menus and other text drawn as pictures are redrawn
+in English.
+
+**The whole game is fully playable in English.** Issue reports are welcome, whether it's a bug or a line that reads
+awkwardly. I tend to keep refining things, so there may be further releases, but the patch is perfectly playable as it
+is.
+
+# About the Game
+
 *Princess Maker 3* tends to get written off as a step down after *Princess Maker 2*. PM3 infamously drops 
 PM2's RPG adventure mode, and its heroine, with her generous forehead, reads as added insult to injury.
 
@@ -20,13 +37,6 @@ in her own way. She made the girl a human child of ten and gave her to you, an o
 a thin purse, with a fussy little faery named Flutter to help. For eight years, from ten to eighteen, you choose her
 lessons, her jobs and her free time, half a month at a time. How you raise her decides who she becomes: a princess,
 a queen, a knight, a painter, a demon's bride, a faery again, or one of dozens of other endings.
-
-This repository holds the translation's source: the patch code, the English script, the English font and the tools that
-build an English disc from **your own copy** of the game. It does not contain the game, and no patch file is released.
-
-**The whole game is fully playable in English.** Issue reports are welcome, whether it's a bug or a line that reads
-awkwardly. I tend to keep refining things, so there may be further releases, but the patch is perfectly playable as it
-is.
 
 ## Screenshots
 
@@ -112,17 +122,7 @@ On Windows use `py -m venv .venv`, `.venv\Scripts\pip` and `.venv\Scripts\python
 Open `build/Princess Maker - Yumemiru Yousei (English).cue` in your emulator. Track 2 (the audio) is unchanged and only
 linked there.
 
-## The translation
-
-The script is localized rather than translated word for word, in the same house style as my
-[*Legend of Another World* patch](https://github.com/moonanon/princess-maker-another-world-en): natural dialogue, each
-character's own voice, warm and full sentences rather than clipped ones, and short menu words, while keeping the
-meaning, the jokes and the tone of the Japanese. The relevant parts (the Faery Queen, the endings) keep a storybook
-diction; Torayan the imp speaks in a slangy drawl for his Kansai dialect; your daughter calls you Father. The text is
-drawn in a new variable-width font, and the lesson and job cards, menus and other text drawn as pictures are redrawn
-in English.
-
-### AI disclosure
+## AI disclosure
 
 AI was used to make this translation. Local LLMs translated every line from the Japanese with corrections by a human editor. 
 Claude also helped with the reverse engineering: the patch code, the redrawn lettering, the build tools, and additional tooling.
