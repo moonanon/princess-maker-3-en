@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Build the patched disc: build/Princess Maker - Yumemiru Yousei (English).cue + its Track 1 bin.
 
-    /usr/bin/python3 -I tools/build.py
+    /usr/bin/python3 -I tools/build.py [--accept REASON]
+
+The gates (tools/text/checks.py) stop the build on any problem not listed in src/text/known-problems.json.
 
 Steps: extract PM3.EXE, PM.DT0 and PM.EVX from the original Track 1 (roms/), put the English letters (src/font/en-vwf.png, the
 font shared with Legend of Another World) into PM.DT0's 8x16 font, the English picture labels into its atlases
@@ -32,6 +34,9 @@ import exe_text  # noqa: E402
 from exe_text import Was  # noqa: E402
 import dte  # noqa: E402
 from check import check  # noqa: E402
+import checks  # noqa: E402
+from dump_script import dump  # noqa: E402
+from insert import LAYOUT, SPACE, WRAP, width  # noqa: E402
 sys.path.insert(0, str(REPO / 'tools' / 'gfx'))
 import labels  # noqa: E402
 
@@ -171,21 +176,42 @@ def main() -> None:
     BUILD.mkdir(exist_ok=True)
     disc = Disc(BIN)
     exe = bytearray(disc.read(*next((l, s) for l, s, p in disc.walk() if p == 'PM3.EXE')))
+    gates = checks.Report()
     dt0 = bytearray(disc.read(*next((l, s) for l, s, p in disc.walk() if p == 'PM.DT0')))
+    ledgers = {'PM3.EXE': checks.Ledger('PM3.EXE', exe), 'PM.DT0': checks.Ledger('PM.DT0', dt0)}
     font(dt0)
+    ledgers['PM.DT0'].step('font', dt0, gates)
     labels.apply(dt0)
+    ledgers['PM.DT0'].step('labels', dt0, gates)
     evx = disc.read(*next((l, s) for l, s, p in disc.walk() if p == 'PM.EVX'))
     english = json.loads((REPO / 'src' / 'text' / 'script-en.json').read_text())
     original_evx = evx
+    ledgers['PM.EVX'] = checks.Ledger('PM.EVX', evx)
     table = dictionary(english)
     (BUILD / 'dte-table.s').write_text(dte.asm(table))
+    jp = dump(original_evx)
+    gates.count('lines with no English', sum(1 for k in jp if english.get(k) is None))
+    for key, v in jp.items():
+        en = english.get(key)
+        checks.line(gates, key, v['jp'], en)
+        limit = english.get('_wrap', {}).get(key, WRAP)
+        if en and '{n}' not in en and '{ESC /}' not in en and not LAYOUT.search(en):
+            for word in SPACE.split(en):
+                if width(word) > limit:
+                    gates.fail('wrap', key, f'"{word}" is {width(word)} px, the bubble has {limit}')
     evx, report = insert(evx, english, table)
-    print('\n'.join(report))
+    ledgers['PM.EVX'].step('script', evx, gates)
+    for r in report:
+        if ': kept Japanese: ' in r:
+            key, why = r.split(': kept Japanese: ')
+            gates.fail('fit', key, f'English with no room, stays Japanese: {why}')
+        else:
+            print(r)
     print(f'dictionary: {len(table)} codes, {sum(len(t) + 1 for t in table)} bytes of letters')
     problems, n_strings, n_refs = check(original_evx, evx, english, table)
-    if problems:
-        raise SystemExit('script check failed:\n' + '\n'.join(problems[:50]) + f'\n{len(problems)} problems')
-    print(f'script check: {n_strings} strings, {n_refs} references, no problems')
+    for p in problems:
+        gates.fail('readback', p.split(':')[0], p)
+    print(f'script check: {n_strings} strings, {n_refs} references, {len(problems)} problems')
     for sect, (addr, data) in assemble().items():
         if sect in DT0_SECTIONS:
             off = 0x10 + addr - (FONT_RAM + 0x20 * 64)
@@ -193,6 +219,8 @@ def main() -> None:
             continue
         off = addr - EXE_BASE
         exe[off:off + len(data)] = data
+    ledgers['PM3.EXE'].step('code', exe, gates)
+    ledgers['PM.DT0'].step('code', dt0, gates)
     for addr, (jp, en) in EXE_STRINGS.items():
         off = addr - EXE_BASE
         assert jp.at(exe, off), hex(addr)
@@ -200,6 +228,7 @@ def main() -> None:
         data = en.encode('ascii' if en.isascii() else 'cp932')  # full-width English (the card title) is Shift-JIS
         assert len(data) < room, (en, room)
         exe[off:off + room] = data.ljust(room, b'\0')
+    ledgers['PM3.EXE'].step('strings', exe, gates)
     for _, _, strings in EXE_PACKED:  # check every Japanese string first: regions may hold each other's old strings
         for ptr, at, jp, _ in strings:
             assert jp.at(exe, at - EXE_BASE) and exe[at - EXE_BASE + jp.size] == 0, hex(at)
@@ -215,16 +244,25 @@ def main() -> None:
                 if target == old:
                     struct.pack_into('<I', exe, extra - EXE_BASE, at)
             at += len(exe_bytes(en)) + 1
+    ledgers['PM3.EXE'].step('packed', exe, gates)
     for addr, (jp, en) in EXE_BYTES.items():
         assert exe[addr - EXE_BASE] == jp, hex(addr)
         exe[addr - EXE_BASE] = en
+    ledgers['PM3.EXE'].step('bytes', exe, gates)
+    for name, ledger in ledgers.items():
+        ledger.write(BUILD / f'bytes-{name}.txt')
+    if '--accept' in sys.argv:
+        gates.accept(sys.argv[sys.argv.index('--accept') + 1])
+    if not gates.finish():
+        raise SystemExit('build stopped: fix the new problems, or list them with a reason in src/text/known-problems.json')
     out = BUILD / f'{NAME} (Track 1).bin'
     new = BUILD / 'track1.new'  # swapped in whole, so an emulator holding the old disc keeps reading it
     shutil.copyfile(BIN, new)
     write_files(disc, new, {'PM3.EXE': bytes(exe), 'PM.DT0': bytes(dt0), 'PM.EVX': evx})
     new.replace(out)
     track2 = BUILD / f'{NAME} (Track 2).bin'
-    if not track2.exists():
+    if not track2.exists():  # missing, or a link left from where the repo used to be
+        track2.unlink(missing_ok=True)
         track2.symlink_to(TRACK2)
     (BUILD / f'{NAME}.cue').write_text(
         f'FILE "{out.name}" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00:00\n'

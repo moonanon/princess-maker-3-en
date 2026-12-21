@@ -8,10 +8,11 @@ build/
 __pycache__/
 .show-your-work/
 
-# Private: research notes, the Japanese script, drafting and emulator tooling
+# Local only
 reference/
 src/text/*
 !src/text/script-en.json
+!src/text/known-problems.json
 *.bin
 *.cue
 *.sstate
@@ -20,3 +21,34 @@ src/text/*
 dist/
 *.xdelta
 .venv/
+
+# Tools: only what is listed here is part of the repo
+tools/*
+!tools/README.md
+!tools/build.py
+!tools/disc
+!tools/exe
+!tools/gfx
+!tools/text
+tools/disc/*
+!tools/disc/iso.py
+!tools/disc/sector.py
+tools/exe/*
+!tools/exe/disasm.py
+tools/gfx/*
+!tools/gfx/buttons.py
+!tools/gfx/dt0.py
+!tools/gfx/labels.py
+!tools/gfx/narrow.py
+tools/text/*
+!tools/text/check.py
+!tools/text/checks.py
+!tools/text/dte.py
+!tools/text/dump_exe.py
+!tools/text/dump_script.py
+!tools/text/endings.py
+!tools/text/evx.py
+!tools/text/evx_decomp.py
+!tools/text/evx_dis.py
+!tools/text/exe_text.py
+!tools/text/insert.py

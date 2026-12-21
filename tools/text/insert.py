@@ -180,7 +180,7 @@ def insert(evx: bytes, english: dict[str, str | None], table: list[bytes]) -> tu
             b = wide[key] if key in wide else line_bytes(key, en, english, table)
             if len(b) <= room:
                 data[off:off + room] = b + bytes(room - len(b))
-                if off in refs and off not in unsafe and not LAYOUT.search(en) and len(b) < room:
+                if off in refs and off not in unsafe and len(b) < room and (off < STRSET_MAX or not LAYOUT.search(en)):
                     fits.append((key, off, room, b))
             elif off not in refs or off in unsafe:
                 report.append(f'{key}: kept Japanese: {len(b)} bytes, room for {room}, and it can\'t move: shorten it')
@@ -190,8 +190,8 @@ def insert(evx: bytes, english: dict[str, str | None], table: list[bytes]) -> tu
         # that holds it (old copies, then the chunk's free end). Menus and stat panels go first, so a full chunk
         # keeps prose in Japanese rather than the interface.
         movers.sort(key=lambda m: (not LAYOUT.search(lines[m[1]]), -len(m[3])))
-        limits = {m[1]: STRSET_MAX for m in movers if LAYOUT.search(lines[m[1]])}
         while True:
+            limits = {m[1]: STRSET_MAX for m in movers if LAYOUT.search(lines[m[1]])}
             placed, loser = pack(movers, end, limits)
             if loser is None:
                 break
@@ -204,7 +204,8 @@ def insert(evx: bytes, english: dict[str, str | None], table: list[bytes]) -> tu
             # Give up the line that grows most (prose before interface), which keeps the most lines in English. It
             # keeps its Japanese bytes, which are then nobody's gap: pack the rest again without it.
             loser = max(movers, key=lambda m: (not LAYOUT.search(lines[m[1]]), len(m[3]) - m[2]))
-            report.append(f'{loser[0]}: kept Japanese: chunk {ch.index:03X} is full')
+            if len(loser[3]) > loser[2]:    # a line that fits its own bytes keeps its English there
+                report.append(f'{loser[0]}: kept Japanese: chunk {ch.index:03X} is full')
             movers.remove(loser)
         for _, off, room, _ in movers:
             data[off:off + room] = bytes(room)
