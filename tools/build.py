@@ -190,7 +190,8 @@ def main() -> None:
     table = dictionary(english)
     (BUILD / 'dte-table.s').write_text(dte.asm(table))
     jp = dump(original_evx)
-    gates.count('lines with no English', sum(1 for k in jp if english.get(k) is None))
+    # Symbol-only lines (the ● marks) have nothing to translate; only lines with Japanese letters count as missing
+    gates.count('untranslatable lines', sum(1 for k, v in jp.items() if english.get(k) is None and checks.JP.search(v['jp'])))
     for key, v in jp.items():
         en = english.get(key)
         checks.line(gates, key, v['jp'], en)
