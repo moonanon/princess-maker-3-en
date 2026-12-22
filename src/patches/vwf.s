@@ -69,6 +69,8 @@ letter:
 	lw    $t4, 0x3C($fp)            # the caller's frame pointer
 	li    $t0, 1
 	lw    $t4, 0x48($t4)            # its text struct
+	jal   window                    # bring in this window's pen
+	nop
 	lhu   $t6, S_EXPX($a3)
 	lhu   $t4, 0x18($t4)            # cursor x (VRAM words)
 	lbu   $t7, S_PHASE($a3)
@@ -205,6 +207,26 @@ nope:
 	nop
 
 # Kanji: 16 px, whole words; the next English letter starts a fresh word.
+# Cross confirms and Circle cancels: the one function through which the game reads the pads calls PadRead(a0 + 1), which
+# returns both pads' words (the second in the high half; 0x20 Circle, 0x40 Cross), and swaps the two bits in each.
+# STFR.EXE (the staff roll) holds the same function; tools/build.py writes it there too, with that file's PadRead.
+	.section .pad, "ax"
+	addiu $sp, $sp, -0x18
+	sw    $ra, 0x14($sp)
+	jal   0x800847F8                # PadRead
+	addiu $a0, $a0, 1
+	lw    $ra, 0x14($sp)
+	srl   $t0, $v0, 1
+	xor   $t0, $t0, $v0
+	lui   $t1, 0x20
+	ori   $t1, $t1, 0x20
+	and   $t0, $t0, $t1             # set where the two buttons differ
+	sll   $t1, $t0, 1
+	or    $t0, $t0, $t1
+	addiu $sp, $sp, 0x18
+	jr    $ra
+	xor   $v0, $v0, $t0
+
 	.section .plain, "ax"
 plain:
 	lui   $a3, %hi(state)
@@ -284,6 +306,111 @@ ldsync:
 1:  sw    $v0, 0x34($fp)            # (delay slot: the way out stores the spent budget too)
     lw    $v1, 0x20($v1)            # text pointer, for the code that follows
     nop
+
+# Icons ({ESC #}NN{ESC #}: hearts, notes, pad buttons). The original routine (one caller, the text loop) copied the cell and
+# returned its width; the loop now takes sizes from the globals, so the icon sets its own there. It is drawn in whole
+# words: when the last letter ended inside one, the cursor and the upload rectangle move on to the next word first.
+	.section .icon, "ax"
+	sltiu $t0, $a1, 0x80            # a0 = cell, a1 = icon, a2 = colour; $fp = the text loop's frame
+	beqz  $t0, 1f
+	sll   $t1, $a1, 7               # icons 00-7F: 16 x 16
+	lui   $t2, 0x8017
+	ori   $t2, $t2, 0x9938
+	li    $v0, 16
+	j     2f
+	li    $t3, 128
+1:	addiu $a1, $a1, -0x80           # 80-9F: 8 x 16
+	sltiu $t0, $a1, 0x20
+	bnez  $t0, 3f
+	sll   $t1, $a1, 6
+	li    $t1, 0
+3:	lui   $t2, 0x8017
+	ori   $t2, $t2, 0xCAE8
+	li    $v0, 8
+	li    $t3, 64
+2:	addu  $t2, $t2, $t1
+	sll   $t6, $a2, 4
+4:	lbu   $t4, 0($t2)               # nibble 0 is ink: give it the text colour
+	addiu $t2, $t2, 1
+	andi  $t5, $t4, 0xF
+	bnez  $t5, 5f
+	nop
+	or    $t4, $t4, $a2
+5:	andi  $t5, $t4, 0xF0
+	bnez  $t5, 6f
+	addiu $t3, $t3, -1
+	or    $t4, $t4, $t6
+6:	sb    $t4, 0($a0)
+	bnez  $t3, 4b
+	addiu $a0, $a0, 1
+	lui   $a3, %hi(state)
+	addiu $a3, $a3, %lo(state)
+	lw    $t4, 0x48($fp)            # the window
+	move  $t3, $ra
+	jal   window
+	nop
+	move  $t8, $t4
+	lbu   $t7, S_PHASE($a3)
+	lhu   $t6, S_EXPX($a3)
+	lhu   $t9, 0x18($t8)            # cursor x (words)
+	beqz  $t7, 7f
+	nop
+	bne   $t9, $t6, 7f              # the phase belongs to another line or window
+	addiu $t9, $t9, 1
+	sh    $t9, 0x18($t8)
+	lhu   $t5, 0x18($fp)            # upload rectangle x
+	nop
+	addiu $t5, $t5, 1
+	sh    $t5, 0x18($fp)
+7:	srl   $t0, $v0, 2
+	sh    $t0, S_UPL($a3)
+	sh    $t0, S_ADV($a3)
+	sh    $v0, S_PXA($a3)
+	sh    $v0, S_UPLPX($a3)
+	li    $t0, -1
+	sb    $zero, S_PHASE($a3)
+	jr    $t3
+	sh    $t0, S_EXPX($a3)
+
+# A message and the menu under it type in turns, a few letters a frame each. The pen inside a word (phase, where it was
+# left, the last letter's pixels) belongs to one window: when another one types ($t4), put it away and take that one's.
+# Two are kept; a third window starts at a whole word. $a3 = state; changes $v1 $t5 $t6 $t8 $a0 $a1.
+window:
+	lui   $t5, %hi(curwin)
+	lw    $v1, %lo(curwin)($t5)
+	lui   $a0, %hi(other)
+	beq   $v1, $t4, 9f
+	addiu $a0, $a0, %lo(other)
+	sw    $t4, %lo(curwin)($t5)
+	lw    $a1, 0($a0)               # the window put away
+	sw    $v1, 0($a0)
+	lhu   $t5, 4($a0)
+	lhu   $t6, S_EXPX($a3)
+	beq   $a1, $t4, 1f
+	sh    $t6, 4($a0)
+	li    $t5, -1
+1:	sh    $t5, S_EXPX($a3)
+	lbu   $t5, 6($a0)
+	lbu   $t6, S_PHASE($a3)
+	sb    $t5, S_PHASE($a3)
+	sb    $t6, 6($a0)
+	li    $t8, 4
+	move  $a1, $a3
+2:	lw    $t5, 8($a0)
+	lw    $t6, S_TAIL($a1)
+	sw    $t5, S_TAIL($a1)
+	sw    $t6, 8($a0)
+	addiu $t8, $t8, -1
+	addiu $a0, $a0, 4
+	bnez  $t8, 2b
+	addiu $a1, $a1, 4
+9:	jr    $ra
+	nop
+curwin:	.word 0
+other:	.word 0                         # window
+	.2byte 0xFFFF                   # expx
+	.2byte 0                        # phase
+	.space 16                       # tail
 
 # Main-screen name panel (8004E9B8..8004EB44) centres each line and sizes its sprite from the name's byte count times
 # 8 px. Names are all two-byte characters; a full-width Latin letter now draws 8 px wide, so count it as one.

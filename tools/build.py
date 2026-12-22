@@ -5,7 +5,7 @@
 
 The gates (tools/text/checks.py) stop the build on any problem not listed in src/text/known-problems.json.
 
-Steps: extract PM3.EXE, PM.DT0 and PM.EVX from the original Track 1 (roms/), put the English letters (src/font/en-vwf.png, the
+Steps: extract PM3.EXE, STFR.EXE, PM.DT0 and PM.EVX from the original Track 1 (roms/), put the English letters (src/font/en-vwf.png, the
 font shared with Legend of Another World) into PM.DT0's 8x16 font, the English picture labels into its atlases
 (tools/gfx/labels.py), assemble src/patches/vwf.s with clang/ld.lld
 (each section is one patch site, sized by the bytes it replaces), put the English script into PM.EVX
@@ -108,10 +108,24 @@ EXE_BYTES = {0x800A1286: (0x0E, 0x10), 0x800A16B2: (0x0E, 0x10),
 # patch site -> bytes it may use (the code it replaces)
 SITES = {'.loop': 0x80054684 - 0x80054650, '.cave': 0x80058EC8 - 0x80058C78, '.khook': 12, '.hlbar': 48, '.fx1': 12, '.fx2': 12, '.upload': 12, '.lsync': 4, '.adv': 12, '.ldsync': 56, '.line': 20, '.page': 36, '.names': 8, '.wide': 0x8C, '.plain': 72, '.nlen': 64, '.pan1': 4, '.pan2': 4, '.pan3': 4, '.pan4': 4,
          '.date': 160, '.kline': 0x8007B7B8 - 0x8007B724, '.kjump': 8, '.dtab': 64, '.dte': 384,
-         '.ne1': 8, '.ne2': 8, '.ne3': 8, '.ne4': 8, '.ne5': 8, '.nx': 192}
+         '.ne1': 8, '.ne2': 8, '.ne3': 8, '.ne4': 8, '.ne5': 8, '.nx': 192, '.pad': 80, '.icon': 0x80055198 - 0x80054E40}
 # sections that go into PM.DT0's font (in RAM from 801714F4, glyph 0x20 at file offset 0x10) instead of PM3.EXE
 FONT_RAM = 0x801714F4
 DT0_SECTIONS = {'.dtab', '.dte', '.nx'}
+# the pad read (.pad), in PM3.EXE and in the staff roll's STFR.EXE: (its address, that file's load address, PadRead)
+PAD_READ = {'PM3.EXE': (0x8004D1E8, 0x80040000, 0x800847F8), 'STFR.EXE': (0x8008218C, 0x80080000, 0x8008D18C)}
+
+
+def jal(to: int) -> bytes:
+    return struct.pack('<I', 3 << 26 | to >> 2 & 0x3FFFFFF)
+
+
+def pad_read(name: str, exe: bytearray, code: bytes) -> None:
+    """Put the pad read `code` (assembled for PM3.EXE) into the program `name`, over the same function."""
+    addr, base, target = PAD_READ[name]
+    off = addr - base + 0x800
+    assert exe[off + 0x24:off + 0x28] == jal(target) and exe[off + 76:off + 80] == bytes.fromhex('1800bd27'), name
+    exe[off:off + len(code)] = code.replace(jal(PAD_READ['PM3.EXE'][2]), jal(target))
 
 
 def font(dt0: bytearray) -> None:
@@ -178,7 +192,8 @@ def main() -> None:
     exe = bytearray(disc.read(*next((l, s) for l, s, p in disc.walk() if p == 'PM3.EXE')))
     gates = checks.Report()
     dt0 = bytearray(disc.read(*next((l, s) for l, s, p in disc.walk() if p == 'PM.DT0')))
-    ledgers = {'PM3.EXE': checks.Ledger('PM3.EXE', exe), 'PM.DT0': checks.Ledger('PM.DT0', dt0)}
+    stfr = bytearray(disc.read(*next((l, s) for l, s, p in disc.walk() if p == 'STFR.EXE')))
+    ledgers = {'STFR.EXE': checks.Ledger('STFR.EXE', stfr), 'PM3.EXE': checks.Ledger('PM3.EXE', exe), 'PM.DT0': checks.Ledger('PM.DT0', dt0)}
     font(dt0)
     ledgers['PM.DT0'].step('font', dt0, gates)
     labels.apply(dt0)
@@ -218,8 +233,13 @@ def main() -> None:
             off = 0x10 + addr - (FONT_RAM + 0x20 * 64)
             dt0[off:off + len(data)] = data
             continue
+        if sect == '.pad':
+            pad_read('PM3.EXE', exe, data)
+            pad_read('STFR.EXE', stfr, data)
+            continue
         off = addr - EXE_BASE
         exe[off:off + len(data)] = data
+    ledgers['STFR.EXE'].step('code', stfr, gates)
     ledgers['PM3.EXE'].step('code', exe, gates)
     ledgers['PM.DT0'].step('code', dt0, gates)
     for addr, (jp, en) in EXE_STRINGS.items():
@@ -259,7 +279,7 @@ def main() -> None:
     out = BUILD / f'{NAME} (Track 1).bin'
     new = BUILD / 'track1.new'  # swapped in whole, so an emulator holding the old disc keeps reading it
     shutil.copyfile(BIN, new)
-    write_files(disc, new, {'PM3.EXE': bytes(exe), 'PM.DT0': bytes(dt0), 'PM.EVX': evx})
+    write_files(disc, new, {'PM3.EXE': bytes(exe), 'STFR.EXE': bytes(stfr), 'PM.DT0': bytes(dt0), 'PM.EVX': evx})
     new.replace(out)
     track2 = BUILD / f'{NAME} (Track 2).bin'
     if not track2.exists():  # missing, or a link left from where the repo used to be

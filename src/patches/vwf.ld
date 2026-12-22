@@ -6,6 +6,7 @@ date_done = 0x8007B7B8;             /* the date strip routine after its month an
 SECTIONS
 {
   .plain  0x80042A1C : { *(.plain) }   /* kanji path (the old profanity words, 72 bytes) */
+  .pad    0x8004D1E8 : { *(.pad) }     /* the pad read: Cross and Circle change places (20) */
   .pan1   0x8004EA34 : { *(.pan1) }    /* name panel: line 1 centring */
   .pan2   0x8004EA6C : { *(.pan2) }    /* line 1 sprite width */
   .pan3   0x8004EAFC : { *(.pan3) }    /* line 2 centring */
@@ -17,6 +18,7 @@ SECTIONS
   .lsync  0x80054B3C : { *(.lsync) }   /* caller: its LoadImage call, to .ldsync (1) */
   .adv    0x80054B4C : { *(.adv) }     /* caller: cursor advance (3) */
   .line   0x80054B8C : { *(.line) }    /* caller: line-length counter (5) */
+  .icon   0x80054E40 : { *(.icon) }    /* the icon routine, rewritten (214) */
   .kjump  0x80055E50 : { *(.kjump) }   /* {ESC k} handler: to .kline (2) */
   .hlbar  0x800564D0 : { *(.hlbar) }   /* {ESC ]}: menu highlight width (12) */
   .cave   0x80058C78 : { *(.cave) }    /* the draw function's single-byte path, up to 80058EC8 */

@@ -73,6 +73,8 @@ you Master.
 
 ## How to play (Spoilers!)
 
+**Cross confirms and Circle cancels**, the other way round from the Japanese game.
+
 Underneath the cute art this is a stat-raising game, and it rewards focus over doing a little of everything.
 
 **The loop.** Each half-month you set her **Schedule**: a class (Studies, Martial Arts, Dance, Cooking, Music,

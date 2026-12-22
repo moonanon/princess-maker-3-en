@@ -11,7 +11,8 @@ the string); a line whose pushes can't all be identified must fit, else it stays
 lines are packed into the old copies' bytes as well as the chunk's free end; in a chunk that is full, prose that fits its
 Japanese bytes is packed with them (so the rest of its bytes is room too); a line with no room left stays Japanese.
 Plain sentences (no line break, menu, window or stat bar code in them) are word-wrapped to WRAP pixels with
-{n} ("_wrap" in the script sets another width per key), measured with the font's widths (src/font/en-vwf.json); a variable ({ESC %}name) counts as VAR_PX.
+{n} ("_wrap" in the script sets another width per key), measured with the font's widths (src/font/en-vwf.json); a variable ({ESC %}name) counts as VAR_PX,
+an icon as ICON_PX.
 Prose (every line but menus, windows and stat bars) is then compressed with the dictionary (tools/text/dte.py).
 """
 
@@ -30,6 +31,8 @@ import dte  # noqa: E402
 
 WRAP = 151      # the bubble breaks the line itself once the cursor reaches 152 px; a line that long gets a blank one
 VAR_PX = 48     # a name or number printed by {ESC %}var
+ICON_PX = 19    # an icon ({ESC #}NN{ESC #}): 16 px, after up to 3 to reach a whole VRAM word
+ICON = re.compile(r'\{ESC #\}[0-9A-F]{2}\{ESC #\}')
 # The VM's opcode 77 (handler 8006430C) takes menu and stat panel strings and halts with "STRsetch er" when one starts
 # past 0x5000: LAYOUT lines are only moved below it (their own old bytes always are).
 STRSET_MAX = 0x5000
@@ -60,8 +63,8 @@ def encode(text: str) -> bytes:
 
 
 def width(word: str) -> int:
-    px = 0
-    for part in re.split(r'(\{ESC %\}[a-z_0-9]+)', word):
+    px = ICON_PX * len(ICON.findall(word))
+    for part in re.split(r'(\{ESC %\}[a-z_0-9]+)', ICON.sub('', word)):
         if part.startswith('{ESC %}'):
             px += VAR_PX
         else:
