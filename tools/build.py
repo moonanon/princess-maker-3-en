@@ -35,6 +35,7 @@ from exe_text import Was  # noqa: E402
 import dte  # noqa: E402
 from check import check  # noqa: E402
 import checks  # noqa: E402
+import menus  # noqa: E402
 from dump_script import dump  # noqa: E402
 from insert import LAYOUT, SPACE, WRAP, width  # noqa: E402
 sys.path.insert(0, str(REPO / 'tools' / 'gfx'))
@@ -202,9 +203,10 @@ def main() -> None:
     english = json.loads((REPO / 'src' / 'text' / 'script-en.json').read_text())
     original_evx = evx
     ledgers['PM.EVX'] = checks.Ledger('PM.EVX', evx)
+    jp = dump(original_evx)
+    print(f'menus: {menus.apply(english, jp, width)} lines centred')
     table = dictionary(english)
     (BUILD / 'dte-table.s').write_text(dte.asm(table))
-    jp = dump(original_evx)
     # Symbol-only lines (the ● marks) have nothing to translate; only lines with Japanese letters count as missing
     gates.count('untranslatable lines', sum(1 for k, v in jp.items() if english.get(k) is None and checks.JP.search(v['jp'])))
     for key, v in jp.items():

@@ -43,8 +43,9 @@ WIDTHS = json.loads((REPO / 'src' / 'font' / 'en-vwf.json').read_text())['widths
 
 
 def chars(text: str) -> bytes:
-    """Plain text as the game's bytes: ASCII, and the two-byte dot the brightness slider is drawn with."""
-    return b'\x81\x45'.join(part.encode('ascii') for part in text.split('\u30fb'))
+    """Plain text as the game's bytes: ASCII, the two-byte dot the brightness slider is drawn with, and the full-width
+    space that centres menus (menus.py)."""
+    return b''.join({'\u30fb': b'\x81\x45', '\u3000': b'\x81\x40'}.get(c) or c.encode('ascii') for c in text)
 
 
 def encode(text: str) -> bytes:

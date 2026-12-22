@@ -150,7 +150,7 @@ def line(report: Report, key: str, jp: str, en: str | None) -> None:
     text = TAG.sub('', en)
     if JP.search(text):
         report.fail('source', key, 'Japanese in the English')
-    if odd := sorted({c for c in text if c not in report.letters and not JP.search(c)}):
+    if odd := sorted({c for c in text if c not in report.letters and c != '\u3000' and not JP.search(c)}):
         report.fail('glyph', key, f'the font draws {" ".join(map(repr, odd))} blank')
     a, b = (collections.Counter(CODE.findall(s)) for s in (jp, en))
     va, vb = (collections.Counter(re.findall(r'\{ESC %\}[a-z_0-9]+', s)) for s in (jp, en))

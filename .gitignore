@@ -52,3 +52,4 @@ tools/text/*
 !tools/text/evx_dis.py
 !tools/text/exe_text.py
 !tools/text/insert.py
+!tools/text/menus.py
