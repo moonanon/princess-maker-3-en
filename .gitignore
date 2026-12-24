@@ -27,6 +27,7 @@ tools/*
 !tools/README.md
 !tools/build.py
 !tools/disc
+!tools/movie
 !tools/exe
 !tools/gfx
 !tools/text

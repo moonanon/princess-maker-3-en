@@ -21,23 +21,20 @@ is.
 
 # About the Game
 
-*Princess Maker 3* tends to get written off as a step down after *Princess Maker 2*. PM3 infamously drops 
-PM2's RPG adventure mode, and its heroine, with her generous forehead, reads as added insult to injury.
+*Princess Maker 3* tends to get written off as a step down after *Princess Maker 2*. It infamously drops PM2's RPG
+adventure mode, and its heroine's generous forehead didn't help.
 
-That reputation is unfair. Lisa, the daughter this time around, has a presence that the earlier girls don't. 
-She has moods where she can become conceited, stingy with money, flirtatious, delinquent, etc. She goes through
-phases as she grows from a little girl into a young woman, she is snarky one day and endearing the next, and the
-game is full of small moments that endear you to her: fishing for compliments, or sulking when you won't buy her a teddy bear. 
-The game puts raising her front and centre, and the actual "daughter simulation" of PM3 is surprisingly well done. 
-Because she is a faery who was only given a few years in the human world, the story is quietly heading somewhere bittersweet 
-the whole time. More than any other Princess Maker, this one makes you feel like a father raising a daughter as 
-opposed to just managing stats.
+That reputation is unfair. Lisa, the daughter this time around, has more personality than the earlier girls. She can become
+conceited, stingy with money, flirtatious or delinquent, and she changes as she grows up: she fishes for compliments, and
+she sulks when you won't buy her a teddy bear. With no adventure mode, the whole game is about raising her, and it does
+that well. She is also a faery who was only given a few years in the human world, so there's something sad about the story
+from the start. More than any other Princess Maker, this one makes you feel like a father raising a daughter.
 
-Born from the morning dew, a young faery wished for one thing: to become a human princess. The Faery Queen granted it,
-in her own way. She made the girl a human child of ten and gave her to you, an ordinary father with a modest house and
-a thin purse, with a fussy little faery named Flutter to help. For eight years, from ten to eighteen, you choose her
-lessons, her jobs and her free time, half a month at a time. How you raise her decides who she becomes: a princess,
-a queen, a knight, a painter, a demon's bride, a faery again, or one of dozens of other endings.
+The story: a young faery, born from the morning dew, wished to become a human princess. The Faery Queen made her a human
+child of ten and gave her to you, an ordinary father without much money, with a fussy little faery named Flutter to help.
+For eight years, until she is eighteen, you choose her lessons, her jobs and her free time, half a month at a time. How you
+raise her decides which of the game's dozens of endings she gets. She can become a princess, a knight, a painter, a demon's
+bride or even a faery again.
 
 ## Screenshots
 
@@ -110,6 +107,10 @@ different version of the game or a bad dump.
 The patch is for Track 1, since Track 2 is just audio and doesn't change. The easiest way is to make a copy of the disc
 folder and replace Track 1 in it with the patched file, using the same file name so that the `.cue` still finds it.
 
+**The patch doesn't include the translated opening movie.** The English version is re-encoded from the game's own video, and I'd rather not
+distribute that. If you want it, you'll have to build the disc yourself by following the steps under
+[Building the English disc](#building-the-english-disc), which include making the movie.
+
 ## Requirements
 
 - Python 3.10 or later and the packages in [`requirements.txt`](requirements.txt): `pip install -r requirements.txt`
@@ -128,6 +129,7 @@ Clone the repository, copy the disc's files into `roms/` (keep the names
 
     python3 -m venv .venv
     .venv/bin/pip install -r requirements.txt
+    .venv/bin/python tools/movie/make.py    # the opening with subtitles (optional, takes a minute or two)
     .venv/bin/python tools/build.py
 
 On Windows use `py -m venv .venv`, `.venv\Scripts\pip` and `.venv\Scripts\python`. Windows is untested.
@@ -137,8 +139,9 @@ linked there.
 
 ## AI disclosure
 
-AI was used to make this translation. Local LLMs translated every line from the Japanese with corrections by a human editor. 
-Claude also helped with the reverse engineering: the patch code, the redrawn lettering, the build tools, and additional tooling.
+AI was used to make this translation. It translated the script from the Japanese, with direction and corrections by a human
+editor. It also helped with the reverse engineering: the patch code, the redrawn lettering, the build tools, and additional
+tooling.
 
 ## What is where
 

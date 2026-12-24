@@ -187,6 +187,23 @@ def write_files(disc: Disc, bin_path: Path, files: dict[str, bytes]) -> None:
                 f.write(s)
 
 
+def movie(track: Path) -> None:
+    """The opening in English, if tools/movie/make.py has made it: its changed sectors, at their own places."""
+    made = BUILD / 'movie' / 'PM3.sectors'
+    if not made.exists():
+        print('the opening movie stays Japanese (tools/movie/make.py makes the English one)')
+        return
+    data = made.read_bytes()
+    with open(track, 'r+b') as f:
+        for at in range(0, len(data), 4 + 2352):
+            lba = struct.unpack_from('<I', data, at)[0]
+            f.seek(lba * 2352 + 12)
+            assert f.read(3) == data[at + 4 + 12:at + 4 + 15], f'sector {lba} of the movie is not where it was'
+            f.seek(lba * 2352)
+            f.write(data[at + 4:at + 4 + 2352])
+    print(f'the opening movie in English: {len(data) // 2356} sectors')
+
+
 def main() -> None:
     BUILD.mkdir(exist_ok=True)
     disc = Disc(BIN)
@@ -282,6 +299,7 @@ def main() -> None:
     new = BUILD / 'track1.new'  # swapped in whole, so an emulator holding the old disc keeps reading it
     shutil.copyfile(BIN, new)
     write_files(disc, new, {'PM3.EXE': bytes(exe), 'STFR.EXE': bytes(stfr), 'PM.DT0': bytes(dt0), 'PM.EVX': evx})
+    movie(new)
     new.replace(out)
     track2 = BUILD / f'{NAME} (Track 2).bin'
     if not track2.exists():  # missing, or a link left from where the repo used to be
