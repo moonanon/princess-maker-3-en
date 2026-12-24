@@ -4,7 +4,8 @@ An English translation of *Princess Maker: Yumemiru Yousei* (*Faery Tales Come T
 game in the Princess Maker series.
 
 This repository holds the translation's source: the patch code, the English script, the English font and the tools that
-build an English disc from **your own copy** of the game. It does not contain the game, and no patch file is released.
+build an English disc from **your own copy** of the game. It does not contain the game. BPS patches are available in
+[releases](https://github.com/moonanon/princess-maker-3-en/releases).
 
 The script is localized rather than translated word for word, in the same house style as my
 [*Legend of Another World* patch](https://github.com/moonanon/princess-maker-another-world-en): natural dialogue, each
@@ -98,6 +99,16 @@ finding out what she becomes without the rules is half the fun, so consider savi
 playthrough.
 
 **You will get it wrong**, and that's part of it. Save often and try again.
+
+## Applying the patch
+
+You'll need your own dump of the game (Track 1 is 435,703,296 bytes, md5 `50a5a6ee60075e34ae02744db3de085b`) and a BPS patcher like [Flips](https://github.com/Alcaro/Flips). Grab the
+`.bps` file from the [latest release](https://github.com/moonanon/princess-maker-3-en/releases/latest), open it in Flips, pick your
+dump, and it'll save a patched copy. If Flips says the patch isn't intended for your file, you've got a
+different version of the game or a bad dump.
+
+The patch is for Track 1, since Track 2 is just audio and doesn't change. The easiest way is to make a copy of the disc
+folder and replace Track 1 in it with the patched file, using the same file name so that the `.cue` still finds it.
 
 ## Requirements
 
