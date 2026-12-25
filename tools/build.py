@@ -77,7 +77,7 @@ EXE_PACKED = [
     (0x80040715, 0x8004073C, [(0x8009C11C, 0x80040724, Was(8, '65e4a1aec7'), 'Fallen Noble'),
                               (0x8009C124, 0x800A8038, Was(6, '13d53c68c7'), 'Free Spirit'),
                               (0x8009C120, 0x80040718, Was(8, '7f8afb4b75'), 'Knight'),
-                              (0x8009C118, 0x80040730, Was(8, '69aaa4e939'), 'Priest')]),
+                              (0x8009C118, 0x80040730, Was(8, '69aaa4e939'), 'Monk')]),
     (0x800A8038, 0x800A8050, [(0x8009C110, 0x800A8048, Was(4, 'f62bd6d8c7'), 'Merchant'),
                               (0x8009C114, 0x800A8040, Was(6, 'f7bb161670'), 'Performer')]),
     exe_text.ACTIVITIES, exe_text.ITEMS, exe_text.PLACES,
